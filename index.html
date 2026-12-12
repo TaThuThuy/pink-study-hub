@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌸 Pink Study Hub - Kho Tài Liệu Ôn Tập Siêu Dễ Thương 🌸</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand & Nunito cho nét chữ tròn trịa, dễ thương -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti cho hiệu ứng chúc mừng khi hoàn thành bài ôn -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        pinkbg: '#FFF0F5',
+                        pinkcard: '#FFF8FA',
+                        pinksoft: '#FFE4EC',
+                        pinkpastel: '#FFC2D4',
+                        pinkmain: '#FF85A2',
+                        pinkdeep: '#FF5C8A',
+                        pinkdark: '#4A2535',
+                        pinkmuted: '#8C5E70'
+                    },
+                    boxShadow: {
+                        'cute': '0 10px 25px -5px rgba(255, 133, 162, 0.25), 0 4px 10px -2px rgba(255, 92, 138, 0.1)',
+                        'cute-hover': '0 18px 32px -6px rgba(255, 92, 138, 0.35), 0 6px 14px -3px rgba(255, 133, 162, 0.2)',
+                        'inner-pink': 'inset 0 2px 6px 0 rgba(255, 133, 162, 0.15)'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#FFF0F5] text-[#4A2535] font-sans min-h-screen selection:bg-[#FF85A2] selection:text-white relative overflow-x-hidden">
+
+    <!-- Họa tiết trang trí nền nhẹ nhàng (Polka dots & Floating icons) -->
+    <div class="fixed inset-0 pointer-events-none opacity-40 z-0" style="background-image: radial-gradient(#FFC2D4 1.5px, transparent 1.5px); background-size: 28px 28px;"></div>
+
+    <!-- Thông báo Toast (Thay thế hoàn toàn alert/confirm) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Container chính -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- HEADER SIÊU DỄ THƯƠNG -->
+        <header class="bg-gradient-to-r from-[#FFE4EC] via-[#FFF8FA] to-[#FFE4EC] border-2 border-[#FFC2D4] rounded-3xl p-6 sm:p-8 shadow-cute mb-6 relative overflow-hidden">
+            <!-- Bong bóng trang trí góc -->
+            <div class="absolute -top-6 -right-6 w-28 h-28 bg-[#FFC2D4]/40 rounded-full blur-xl pointer-events-none"></div>
+            <div class="absolute -bottom-8 -left-8 w-32 h-32 bg-[#FF85A2]/20 rounded-full blur-xl pointer-events-none"></div>
+
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 relative z-10">
+                <!-- Tiêu đề & Lời chào -->
+                <div class="space-y-2">
+                    <div class="inline-flex items-center gap-2 bg-white/90 border border-[#FFC2D4] px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold text-[#FF5C8A] shadow-sm">
+                        <span>🎀</span>
+                        <span>Góc Ôn Tập Kute • Học Chăm Điểm Cao</span>
+                        <span>✨</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold text-[#4A2535] tracking-tight flex items-center gap-2.5 flex-wrap">
+                        <span>🌸 Kho Tài Liệu Ôn Tập</span>
+                        <span class="text-[#FF5C8A] underline decoration-wavy decoration-[#FFC2D4] underline-offset-4">Của Mình</span>
+                    </h1>
+                    <p class="text-sm sm:text-base text-[#8C5E70] font-medium max-w-2xl">
+                        Tổng hợp đầy đủ <span id="header-total-count" class="font-bold text-[#FF5C8A]">36</span> tài liệu PDF từ 8 môn học. Nhấn <span class="font-bold text-[#4A2535]">"Xem nhanh"</span> để đọc trực tiếp hoặc đánh dấu tiến độ ôn tập mỗi ngày nhé! 🍓
+                    </p>
+                </div>
+
+                <!-- Thẻ Tiến Độ Học Tập & Nút Thêm Mới -->
+                <div class="bg-white/95 border-2 border-[#FFC2D4] rounded-2xl p-4 sm:p-5 shadow-sm lg:min-w-[320px] flex flex-col justify-between gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-bold text-[#4A2535] flex items-center gap-1.5">
+                            🧸 Tiến độ ôn tập
+                        </span>
+                        <span id="progress-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#FFE4EC] text-[#FF5C8A]">
+                            0 / 36 (0%)
+                        </span>
+                    </div>
+
+                    <!-- Thanh Progress Bar -->
+                    <div class="w-full h-4 bg-[#FFF0F5] rounded-full p-0.5 border border-[#FFC2D4] overflow-hidden shadow-inner-pink">
+                        <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-[#FF85A2] to-[#FF5C8A] rounded-full transition-all duration-500 ease-out flex items-center justify-end pr-1" style="width: 0%;">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 gap-2">
+                        <span id="motivation-text" class="text-xs font-semibold text-[#8C5E70]">Cố lên nào, bắt đầu thôi! 💖</span>
+                        <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#FF85A2] to-[#FF5C8A] hover:from-[#FF5C8A] hover:to-[#e04875] text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm hover:shadow transition-all active:scale-95 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Thêm tài liệu</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- KHU VỰC TÌM KIẾM & LỌC TRẠNG THÁI -->
+        <section class="bg-white/90 backdrop-blur-sm border-2 border-[#FFC2D4] rounded-3xl p-4 sm:p-5 shadow-cute mb-6 space-y-4">
+            <div class="flex flex-col md:flex-row gap-3 sm:gap-4 items-stretch md:items-center justify-between">
+                <!-- Ô tìm kiếm thông minh -->
+                <div class="relative flex-1">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-[#FF85A2] text-lg pointer-events-none">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input
+                        type="text"
+                        id="search-input"
+                        placeholder="Tìm kiếm tên môn, chương (vd: Triết, Chương 1, Pháp luật, Kiko)..."
+                        class="w-full pl-11 pr-10 py-3 bg-[#FFF8FA] border-2 border-[#FFE4EC] focus:border-[#FF85A2] focus:bg-white rounded-2xl text-sm sm:text-base font-semibold text-[#4A2535] placeholder-[#8C5E70]/60 outline-none transition-all shadow-inner-pink"
+                    >
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#8C5E70] hover:text-[#FF5C8A] cursor-pointer">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Bộ lọc trạng thái ôn tập -->
+                <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 md:pb-0 no-scrollbar">
+                    <button onclick="setStatusFilter('all')" data-status="all" class="status-btn active-status whitespace-nowrap px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border-2 transition-all cursor-pointer flex items-center gap-1.5">
+                        <span>🌸 Tất cả</span>
+                        <span id="count-status-all" class="bg-white/80 text-[#FF5C8A] px-2 py-0.5 rounded-full text-xs">36</span>
+                    </button>
+                    <button onclick="setStatusFilter('uncompleted')" data-status="uncompleted" class="status-btn whitespace-nowrap px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border-2 transition-all cursor-pointer flex items-center gap-1.5">
+                        <span>📖 Chưa ôn</span>
+                        <span id="count-status-uncompleted" class="bg-[#FFE4EC] text-[#4A2535] px-2 py-0.5 rounded-full text-xs">36</span>
+                    </button>
+                    <button onclick="setStatusFilter('completed')" data-status="completed" class="status-btn whitespace-nowrap px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border-2 transition-all cursor-pointer flex items-center gap-1.5">
+                        <span>✅ Đã ôn xong</span>
+                        <span id="count-status-completed" class="bg-[#FFE4EC] text-[#4A2535] px-2 py-0.5 rounded-full text-xs">0</span>
+                    </button>
+                    <button onclick="setStatusFilter('favorite')" data-status="favorite" class="status-btn whitespace-nowrap px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border-2 transition-all cursor-pointer flex items-center gap-1.5">
+                        <span>⭐ Yêu thích</span>
+                        <span id="count-status-favorite" class="bg-[#FFE4EC] text-[#4A2535] px-2 py-0.5 rounded-full text-xs">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh chọn Môn học (Subject Pills) -->
+            <div class="pt-2 border-t border-[#FFE4EC]">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-[#8C5E70] flex items-center gap-1.5">
+                        <span>📚 Chọn môn học nhanh:</span>
+                    </span>
+                    <button onclick="resetAllFilters()" class="text-xs font-bold text-[#FF5C8A] hover:underline cursor-pointer">
+                        Đặt lại bộ lọc ✨
+                    </button>
+                </div>
+                <div id="subject-pills-container" class="flex flex-wrap gap-2">
+                    <!-- Render tự động bằng JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- THANH THÔNG TIN KẾT QUẢ HIỂN THỊ -->
+        <div class="flex items-center justify-between mb-4 px-1">
+            <p class="text-sm font-bold text-[#4A2535] flex items-center gap-2">
+                <span>✨ Đang hiển thị:</span>
+                <span id="visible-count" class="bg-[#FF85A2] text-white px-2.5 py-0.5 rounded-full text-xs font-extrabold">36</span>
+                <span>tài liệu</span>
+            </p>
+            <div class="flex items-center gap-2">
+                <label for="sort-select" class="text-xs font-bold text-[#8C5E70] hidden sm:inline">Sắp xếp:</label>
+                <select id="sort-select" onchange="renderDocuments()" class="bg-white border-2 border-[#FFC2D4] text-[#4A2535] text-xs sm:text-sm font-bold rounded-xl px-3 py-1.5 outline-none focus:border-[#FF85A2] cursor-pointer">
+                    <option value="default">Mặc định (Theo môn & chương)</option>
+                    <option value="uncompleted-first">Chưa ôn lên trước</option>
+                    <option value="completed-first">Đã ôn xong lên trước</option>
+                    <option value="favorite-first">Yêu thích lên trước</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- LƯỚI DANH SÁCH TÀI LIỆU (DOCUMENT CARDS) -->
+        <main id="documents-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Render tự động bằng JS -->
+        </main>
+
+        <!-- TRẠNG THÁI TRỐNG KHI KHÔNG TÌM THẤY -->
+        <div id="empty-state" class="hidden bg-white/90 border-2 border-dashed border-[#FFC2D4] rounded-3xl p-10 text-center my-6 shadow-sm">
+            <div class="text-5xl mb-3 animate-bounce">🧸</div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-[#4A2535] mb-1">Huhu, không tìm thấy tài liệu nào rồi!</h3>
+            <p class="text-sm text-[#8C5E70] mb-4">Thử đổi từ khóa tìm kiếm hoặc bấm đặt lại bộ lọc để xem toàn bộ 36 tài liệu nhé 🌸</p>
+            <button onclick="resetAllFilters()" class="bg-[#FF85A2] hover:bg-[#FF5C8A] text-white font-bold px-5 py-2.5 rounded-2xl shadow-sm transition-all cursor-pointer">
+                Xem tất cả tài liệu 🎀
+            </button>
+        </div>
+
+        <!-- FOOTER NHỎ XINH -->
+        <footer class="mt-12 text-center text-xs sm:text-sm text-[#8C5E70] font-semibold pb-6">
+            <p>Made with 💖 & 🍓 • Chúc bạn ôn tập thật tốt và đạt điểm A+ tất cả các môn nhé! ✨</p>
+        </footer>
+    </div>
+
+    <!-- MODAL 1: XEM NHANH PDF (IFRAME PREVIEW) -->
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#4A2535]/60 backdrop-blur-sm p-3 sm:p-6 transition-opacity">
+        <div class="bg-[#FFF8FA] border-2 border-[#FFC2D4] rounded-3xl w-full max-w-5xl h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-[#FFE4EC] to-[#FFF0F5] px-4 sm:px-6 py-3.5 border-b-2 border-[#FFC2D4] flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="modal-subject-icon" class="text-xl sm:text-2xl shrink-0">📚</span>
+                    <div class="min-w-0">
+                        <span id="modal-subject-badge" class="inline-block text-[11px] font-extrabold text-[#FF5C8A] bg-white px-2.5 py-0.5 rounded-full border border-[#FFC2D4] mb-0.5">
+                            Môn học
+                        </span>
+                        <h3 id="modal-doc-title" class="text-sm sm:text-base font-extrabold text-[#4A2535] truncate">
+                            Tên tài liệu PDF
+                        </h3>
+                    </div>
+                </div>
+
+                <!-- Các nút thao tác trong Modal -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="modal-toggle-done-btn" onclick="toggleDoneFromModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition-all cursor-pointer flex items-center gap-1.5">
+                        <i class="fa-solid fa-check"></i>
+                        <span class="hidden sm:inline">Đánh dấu đã ôn</span>
+                    </button>
+                    <a id="modal-drive-link" href="#" target="_blank" rel="noopener noreferrer" class="bg-white hover:bg-[#FFE4EC] text-[#FF5C8A] border-2 border-[#FFC2D4] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5">
+                        <i class="fa-brands fa-google-drive"></i>
+                        <span class="hidden sm:inline">Mở tab mới</span>
+                    </a>
+                    <button onclick="closePreviewModal()" class="w-9 h-9 rounded-xl bg-[#FF85A2] hover:bg-[#FF5C8A] text-white flex items-center justify-center font-bold transition-all cursor-pointer" title="Đóng">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body: Iframe Google Drive Preview -->
+            <div class="relative flex-1 bg-[#FFF0F5] w-full h-full">
+                <!-- Loading indicator -->
+                <div id="iframe-loader" class="absolute inset-0 flex flex-col items-center justify-center text-[#FF5C8A] gap-2 pointer-events-none">
+                    <div class="w-10 h-10 border-4 border-[#FFC2D4] border-t-[#FF5C8A] rounded-full animate-spin"></div>
+                    <p class="text-sm font-bold">Đang tải bản xem trước dễ thương... 🌸</p>
+                </div>
+                <iframe
+                    id="preview-iframe"
+                    src=""
+                    class="w-full h-full border-0 relative z-10"
+                    allow="autoplay"
+                    onload="document.getElementById('iframe-loader').classList.add('hidden')"
+                ></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: THÊM TÀI LIỆU MỚI -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#4A2535]/60 backdrop-blur-sm p-4">
+        <div class="bg-[#FFF8FA] border-2 border-[#FFC2D4] rounded-3xl w-full max-w-md p-6 shadow-2xl relative">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#4A2535] flex items-center gap-2">
+                    <span>🎀 Thêm Tài Liệu Mới</span>
+                </h3>
+                <button onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-[#FFE4EC] hover:bg-[#FF85A2] text-[#FF5C8A] hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="add-doc-form" onsubmit="handleAddDocument(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold text-[#4A2535] uppercase mb-1">Môn học *</label>
+                    <input type="text" id="new-subject" list="subject-suggestions" required placeholder="Chọn hoặc nhập tên môn học..." class="w-full px-3.5 py-2.5 bg-white border-2 border-[#FFC2D4] focus:border-[#FF85A2] rounded-xl text-sm font-semibold outline-none">
+                    <datalist id="subject-suggestions">
+                        <!-- Điền tự động bằng JS -->
+                    </datalist>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-[#4A2535] uppercase mb-1">Chương / Phần *</label>
+                    <input type="text" id="new-chapter" required placeholder="Ví dụ: Chương 4 hoặc Đề cương tổng hợp" class="w-full px-3.5 py-2.5 bg-white border-2 border-[#FFC2D4] focus:border-[#FF85A2] rounded-xl text-sm font-semibold outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-[#4A2535] uppercase mb-1">Tên hiển thị của tài liệu *</label>
+                    <input type="text" id="new-title" required placeholder="Ví dụ: Triết Học - Đề cương ôn thi.pdf" class="w-full px-3.5 py-2.5 bg-white border-2 border-[#FFC2D4] focus:border-[#FF85A2] rounded-xl text-sm font-semibold outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-[#4A2535] uppercase mb-1">Link Google Drive *</label>
+                    <input type="url" id="new-link" required placeholder="https://drive.google.com/file/d/..." class="w-full px-3.5 py-2.5 bg-white border-2 border-[#FFC2D4] focus:border-[#FF85A2] rounded-xl text-sm font-semibold outline-none">
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2.5 rounded-xl text-sm font-bold text-[#8C5E70] hover:bg-[#FFE4EC] transition-colors cursor-pointer">
+                        Hủy bỏ
+                    </button>
+                    <button type="submit" class="bg-gradient-to-r from-[#FF85A2] to-[#FF5C8A] hover:from-[#FF5C8A] hover:to-[#e04875] text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer">
+                        Lưu tài liệu ✨
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // 1. DỮ LIỆU GỐC 36 TÀI LIỆU TỪ EXCEL
+        const DEFAULT_DOCUMENTS = [
+            {"id": 1, "subject": "Chủ nghĩa xã hội khoa học", "chapter": "Chương 1", "title": "Chủ nghĩa xã hội khoa học - Chương 1.pdf", "link": "https://drive.google.com/file/d/13OMM8X8wsrpO9Yi-VYF0Jnl63MlazBH1/view?usp=drive_link"},
+            {"id": 2, "subject": "Chủ nghĩa xã hội khoa học", "chapter": "Chương 2", "title": "Chủ nghĩa xã hội khoa học - Chương 2.pdf", "link": "https://drive.google.com/file/d/1aGR0QBBpWKCu86zDrY7cVcXADOvbegdv/view?usp=drive_link"},
+            {"id": 3, "subject": "Chủ nghĩa xã hội khoa học", "chapter": "Chương 3", "title": "Chủ nghĩa xã hội khoa học - Chương 3.pdf", "link": "https://drive.google.com/file/d/1OecvixeudgF-zzy9-9fU6b61AOnudwaq/view?usp=drive_link"},
+            {"id": 4, "subject": "Chủ nghĩa xã hội khoa học", "chapter": "Chương 4", "title": "Chủ nghĩa xã hội khoa học - Chương 4.pdf", "link": "https://drive.google.com/file/d/1-Slt9vMtzg-QdXmS1z6CUJymg091N1oG/view?usp=drive_link"},
+            {"id": 5, "subject": "Chủ nghĩa xã hội khoa học", "chapter": "Chương 5", "title": "Chủ nghĩa xã hội khoa học - Chương 5.pdf", "link": "https://drive.google.com/file/d/1ijlatbejPf7HowIA9KhepJdZ_VDcVfL5/view?usp=drive_link"},
+            {"id": 6, "subject": "Chủ nghĩa xã hội khoa học", "chapter": "Chương 6", "title": "Chủ nghĩa xã hội khoa học - Chương 6.pdf", "link": "https://drive.google.com/file/d/1sBS4TzI6H_I4sf7stWBZwWLVSe5tlsro/view?usp=drive_link"},
+            {"id": 7, "subject": "Chủ nghĩa xã hội khoa học", "chapter": "Chương 7", "title": "Chủ nghĩa xã hội khoa học - Chương 7.pdf", "link": "https://drive.google.com/file/d/1LPjwTyvcyk7CVerIjeIR_EjTn90ZMAfu/view?usp=drive_link"},
+            {"id": 8, "subject": "Kĩ năng khởi nghiệp và lãnh đạo", "chapter": "Chương 1", "title": "Kĩ Năng Khởi Nghiệp Và Lãnh Đạo - Chương 1 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1-sg8Ww4_hVjblVmZyLujHfJua3ImRNnk/view?usp=drive_link"},
+            {"id": 9, "subject": "Kĩ năng khởi nghiệp và lãnh đạo", "chapter": "Chương 2", "title": "Kĩ Năng Khởi Nghiệp Và Lãnh Đạo - Chương 2 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1oC2uIBDJ6VLneXv_Hvnb9PTAfQymq7JU/view?usp=drive_link"},
+            {"id": 10, "subject": "Kĩ năng khởi nghiệp và lãnh đạo", "chapter": "Chương 3", "title": "Kỹ Năng Khởi Nghiệp Và Lãnh Đạo - Chương 3 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1L5P52-aev-kWmnupT2EC4rc6C6jDictZ/view?usp=drive_link"},
+            {"id": 11, "subject": "Kĩ năng khởi nghiệp và lãnh đạo", "chapter": "Chương 4", "title": "Kỹ Năng Khởi Nghiệp Và Lãnh Đạo - Chương 4 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/15H2mxoRchpQnf5KSIDY5EmijfmlxywYA/view?usp=drive_link"},
+            {"id": 12, "subject": "Kĩ năng khởi nghiệp và lãnh đạo", "chapter": "Chương 5", "title": "Kỹ Năng Khởi Nghiệp Và Lãnh Đạo - Chương 5 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1ZCp2o8IYGoR3xPG38LiUW9RnKhR-Bxqh/view?usp=drive_link"},
+            {"id": 13, "subject": "Kinh tế chính trị Mác - Lênin", "chapter": "Chương 1, 2", "title": "Kinh tế chính trị Mác - Lênin Chương 1,2.pdf", "link": "https://drive.google.com/file/d/1nmyuuJcW2VoWWOOAuk4j4AnLTp01PFxN/view?usp=drive_link"},
+            {"id": 14, "subject": "Kinh tế chính trị Mác - Lênin", "chapter": "Chương 3, 4", "title": "Kinh tế chính trị Mác - Lênin - Chương 3,4.pdf", "link": "https://drive.google.com/file/d/1z5_b8NyVqFgddNi2s_YXwMYIAsrYnXCf/view?usp=drive_link"},
+            {"id": 15, "subject": "Kinh tế chính trị Mác - Lênin", "chapter": "Chương 5, 6", "title": "Kinh Tế Chính Trị Mác - Lênin Chương 5,6.pdf", "link": "https://drive.google.com/file/d/1CVBBk7Rqhi7fuxjYyzjaXgXNSJdUeys7/view?usp=drive_link"},
+            {"id": 16, "subject": "Lịch sử Đảng Cộng sản Việt Nam", "chapter": "Chương 1", "title": "Lịch Sử Đảng Cộng Sản Việt Nam - Chương 1 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1WDLEXEeKbti5PPjBKYmtrXeQqIhvs6zt/view?usp=drive_link"},
+            {"id": 17, "subject": "Lịch sử Đảng Cộng sản Việt Nam", "chapter": "Chương 2", "title": "Lịch sử Đảng cộng sản Việt Nam - Chương 2 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1pClRIPt5HQ647CGqws9PA4A4R7efo-U-/view?usp=drive_link"},
+            {"id": 18, "subject": "Lịch sử Đảng Cộng sản Việt Nam", "chapter": "Chương 3", "title": "Lịch sử Đảng cộng sản Việt Nam - Chương 3 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1IaZ1VBxK4QfLfjtrRpYreFea21-gQyw4/view?usp=drive_link"},
+            {"id": 19, "subject": "Pháp luật đại cương", "chapter": "Chương 1", "title": "Pháp Luật Đại Cương - Chương 1 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1KVw26Z_9oiZfYRVue96KmSyG3lNLEX1N/view?usp=drive_link"},
+            {"id": 20, "subject": "Pháp luật đại cương", "chapter": "Chương 2", "title": "Pháp Luật Đại Cương - Chương 2 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1QdfWkFSXiDarOO3Cp2WRn5TiSqAhgQkD/view?usp=drive_link"},
+            {"id": 21, "subject": "Pháp luật đại cương", "chapter": "Chương 3", "title": "Pháp Luật Đại Cương - Chương 3 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/11PLvOToRDED2qbKis3kR46MHVUkAjKKl/view?usp=drive_link"},
+            {"id": 22, "subject": "Pháp luật đại cương", "chapter": "Chương 4", "title": "Pháp Luật Đại Cương - Chương 4 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1yYyZuBB0DZX8rRpBSHOgaQQxNaww-Xi7/view?usp=drive_link"},
+            {"id": 23, "subject": "Pháp luật đại cương", "chapter": "Chương 5", "title": "Pháp Luật Đại Cương - Chương 5 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1WlOZy7DFCF04KmOuAds82ruBnPEV_1Uk/view?usp=drive_link"},
+            {"id": 24, "subject": "Pháp luật đại cương", "chapter": "Chương 6", "title": "Pháp Luật Đại Cương - Chương 6 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1ewhlqxHnJKryxac0EbiC5yU7ludrF_BC/view?usp=drive_link"},
+            {"id": 25, "subject": "Quản trị học", "chapter": "Chương 1, 2", "title": "Quản Trị Học Chương 1-2.pdf", "link": "https://drive.google.com/file/d/12Jz-vVq2YNo7bguILOJWtetxSf0FEI2h/view?usp=drive_link"},
+            {"id": 26, "subject": "Quản trị học", "chapter": "Chương 3, 4", "title": "Quản Trị Học Chương 3-4.pdf", "link": "https://drive.google.com/file/d/1gtm7MME8HFi0UTovkSTJfNSqh3M6qWzY/view?usp=drive_link"},
+            {"id": 27, "subject": "Quản trị học", "chapter": "Chương 5", "title": "Quản Trị Học - Chương 5.pdf", "link": "https://drive.google.com/file/d/1uY-0pmcvnaF2chbvdDVpoqD3VO2ijpua/view?usp=drive_link"},
+            {"id": 28, "subject": "Quản trị học", "chapter": "Chương 6", "title": "Quản Trị Học - Chương 6.pdf", "link": "https://drive.google.com/file/d/1ECnGJ44uIUGXbwyGs2pafTia7kfC5kw_/view?usp=drive_link"},
+            {"id": 29, "subject": "Quản trị học", "chapter": "Chương 7", "title": "Quản Trị Học - Chương 7.pdf", "link": "https://drive.google.com/file/d/1m09_sZlj_j2ZDQeyPoOhWZ4KjUCwKh2R/view?usp=drive_link"},
+            {"id": 30, "subject": "Triết học", "chapter": "Chương 1", "title": "Triết Học - Chương 1 _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1nhGk4zz-8RYYegygYPeF4mGSHbU8tQgR/view?usp=drive_link"},
+            {"id": 31, "subject": "Triết học", "chapter": "Chương 2", "title": "Triết Học - Chương 2 - _ Kiko_.pdf", "link": "https://drive.google.com/file/d/1WyNELH6rzyKh6FvakA2HHz38otLhrYq5/view?usp=drive_link"},
+            {"id": 32, "subject": "Triết học", "chapter": "Chương 3", "title": "Triết Học - Chương 3 - _ Kiko_.pdf", "link": "https://drive.google.com/file/d/1XbGgXogfwmRKbPyMk74Wr7gD3qbExvT7/view?usp=drive_link"},
+            {"id": 33, "subject": "Tư tưởng Hồ Chí Minh", "chapter": "Chương 1, 2", "title": "Tư Tưởng Hồ Chí Minh - Chương 1+2 _ Kiko.pdf", "link": "https://drive.google.com/file/d/15D_Vdqwcaaz5uWwLBjzBngY-19y_i5aT/view?usp=drive_link"},
+            {"id": 34, "subject": "Tư tưởng Hồ Chí Minh", "chapter": "Chương 3, 4", "title": "Tư Tưởng Hồ Chí Minh - Chương 3+4 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1ws1FiNtpWTHNCi3gx2-YcauoQB3SKNlt/view?usp=drive_link"},
+            {"id": 35, "subject": "Tư tưởng Hồ Chí Minh", "chapter": "Chương 5", "title": "Tư Tưởng Hồ Chí Minh - Chương 5 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/1I5QKWHzvemrZLX_twrIhJyr4tYIY8ctW/view?usp=drive_link"},
+            {"id": 36, "subject": "Tư tưởng Hồ Chí Minh", "chapter": "Chương 6", "title": "Tư Tưởng Hồ Chí Minh - Chương 6 - _ Kiko _.pdf", "link": "https://drive.google.com/file/d/13CRoYt75GRBAXt7iPRRctG5Z7G8dYkEh/view?usp=drive_link"}
+        ];
+
+        // 2. ICON DỄ THƯƠNG CHO TỪNG MÔN HỌC
+        const SUBJECT_ICONS = {
+            "Chủ nghĩa xã hội khoa học": "🌷",
+            "Kĩ năng khởi nghiệp và lãnh đạo": "🚀",
+            "Kinh tế chính trị Mác - Lênin": "💰",
+            "Lịch sử Đảng Cộng sản Việt Nam": "🚩",
+            "Pháp luật đại cương": "⚖️",
+            "Quản trị học": "👑",
+            "Triết học": "🦉",
+            "Tư tưởng Hồ Chí Minh": "🪷"
+        };
+
+        // 3. QUẢN LÝ TRẠNG THÁI (STATE) & LOCALSTORAGE
+        const STORAGE_KEY_CUSTOM_DOCS = 'pink_study_hub_custom_docs_v1';
+        const STORAGE_KEY_PROGRESS = 'pink_study_hub_progress_v1';
+
+        let customDocs = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_DOCS)) || [];
+        let progressMap = JSON.parse(localStorage.getItem(STORAGE_KEY_PROGRESS)) || {}; // { id: { done: bool, fav: bool } }
+
+        let currentSubject = 'ALL';
+        let currentStatus = 'all';
+        let searchQuery = '';
+        let currentPreviewDocId = null;
+
+        // Lấy toàn bộ tài liệu (gốc + tự thêm)
+        function getAllDocuments() {
+            return [...DEFAULT_DOCUMENTS, ...customDocs];
+        }
+
+        // Lưu tiến độ vào localStorage
+        function saveProgress() {
+            localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progressMap));
+        }
+
+        // Chuẩn hóa chuỗi tiếng Việt để tìm kiếm không dấu cực nhạy
+        function removeVietnameseTones(str) {
+            return str
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'D')
+                .toLowerCase()
+                .trim();
+        }
+
+        // Trích xuất Google Drive File ID để nhúng iframe preview
+        function extractDriveFileId(url) {
+            const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+            return match ? match[1] : null;
+        }
+
+        // Hiển thị thông báo Toast nhỏ xinh
+        function showToast(message, icon = '🌸') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-white border-2 border-[#FF85A2] text-[#4A2535] px-4 py-2.5 rounded-2xl shadow-cute text-xs sm:text-sm font-bold flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `<span class="text-base">${icon}</span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // 4. CẬP NHẬT THANH TIẾN ĐỘ & THỐNG KÊ
+        function updateStatsAndProgress() {
+            const docs = getAllDocuments();
+            const total = docs.length;
+            let doneCount = 0;
+            let favCount = 0;
+
+            docs.forEach(doc => {
+                const state = progressMap[doc.id] || {};
+                if (state.done) doneCount++;
+                if (state.fav) favCount++;
+            });
+
+            const uncompletedCount = total - doneCount;
+            const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+            // Cập nhật header & progress bar
+            document.getElementById('header-total-count').textContent = total;
+            document.getElementById('progress-badge').textContent = `${doneCount} / ${total} (${percent}%)`;
+            document.getElementById('progress-bar-fill').style.width = `${percent}%`;
+
+            // Lời nhắn động viên dễ thương theo % tiến độ
+            const motivationEl = document.getElementById('motivation-text');
+            if (percent === 0) {
+                motivationEl.textContent = "Cố lên nào, bắt đầu chương đầu tiên thôi! 💖";
+            } else if (percent < 30) {
+                motivationEl.textContent = "Khởi đầu tuyệt vời! Tiếp tục phát huy nhé 🌱";
+            } else if (percent < 70) {
+                motivationEl.textContent = "Được nửa chặng đường rồi, giỏi quá đi! 🍓";
+            } else if (percent < 100) {
+                motivationEl.textContent = "Sắp về đích rồi, cố thêm chút nữa nha! ✨";
+            } else {
+                motivationEl.textContent = "Xuất sắc 100%! Sẵn sàng ẵm trọn điểm A+! 🏆🎉";
+            }
+
+            // Cập nhật số đếm trên các nút trạng thái
+            document.getElementById('count-status-all').textContent = total;
+            document.getElementById('count-status-uncompleted').textContent = uncompletedCount;
+            document.getElementById('count-status-completed').textContent = doneCount;
+            document.getElementById('count-status-favorite').textContent = favCount;
+
+            // Cập nhật style active cho nút trạng thái
+            document.querySelectorAll('.status-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-status') === currentStatus;
+                if (isSelected) {
+                    btn.className = 'status-btn whitespace-nowrap px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border-2 border-[#FF5C8A] bg-gradient-to-r from-[#FF85A2] to-[#FF5C8A] text-white shadow-sm transition-all cursor-pointer flex items-center gap-1.5';
+                } else {
+                    btn.className = 'status-btn whitespace-nowrap px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border-2 border-[#FFE4EC] bg-[#FFF8FA] hover:border-[#FF85A2] text-[#4A2535] transition-all cursor-pointer flex items-center gap-1.5';
+                }
+            });
+        }
+
+        // 5. RENDER CÁC NÚT CHỌN MÔN HỌC (SUBJECT PILLS)
+        function renderSubjectPills() {
+            const docs = getAllDocuments();
+            const container = document.getElementById('subject-pills-container');
+            const datalist = document.getElementById('subject-suggestions');
+
+            // Đếm số lượng tài liệu theo từng môn
+            const subjectCounts = {};
+            docs.forEach(doc => {
+                subjectCounts[doc.subject] = (subjectCounts[doc.subject] || 0) + 1;
+            });
+
+            const subjects = Object.keys(subjectCounts);
+
+            // Cập nhật gợi ý cho form thêm tài liệu
+            datalist.innerHTML = subjects.map(s => `<option value="${s}">`).join('');
+
+            // Nút "Tất cả"
+            let html = `
+                <button
+                    onclick="selectSubject('ALL')"
+                    class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+                        currentSubject === 'ALL'
+                        ? 'bg-[#FF5C8A] text-white border-[#FF5C8A] shadow-sm scale-[1.02]'
+                        : 'bg-[#FFF8FA] text-[#4A2535] border-[#FFE4EC] hover:border-[#FF85A2] hover:bg-white'
+                    }"
+                >
+                    <span>🌈 Tất cả môn</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] ${currentSubject === 'ALL' ? 'bg-white/25 text-white' : 'bg-[#FFE4EC] text-[#FF5C8A]'}">${docs.length}</span>
+                </button>
+            `;
+
+            // Các nút môn học cụ thể
+            subjects.forEach(subj => {
+                const icon = SUBJECT_ICONS[subj] || "📘";
+                const isSelected = currentSubject === subj;
+                html += `
+                    <button
+                        onclick="selectSubject('${subj.replace(/'/g, "\\'")}')"
+                        class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+                            isSelected
+                            ? 'bg-[#FF5C8A] text-white border-[#FF5C8A] shadow-sm scale-[1.02]'
+                            : 'bg-[#FFF8FA] text-[#4A2535] border-[#FFE4EC] hover:border-[#FF85A2] hover:bg-white'
+                        }"
+                    >
+                        <span>${icon}</span>
+                        <span>${subj}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] ${isSelected ? 'bg-white/25 text-white' : 'bg-[#FFE4EC] text-[#FF5C8A]'}">${subjectCounts[subj]}</span>
+                    </button>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // 6. RENDER DANH SÁCH THẺ TÀI LIỆU
+        function renderDocuments() {
+            const docs = getAllDocuments();
+            const grid = document.getElementById('documents-grid');
+            const emptyState = document.getElementById('empty-state');
+            const sortMode = document.getElementById('sort-select').value;
+            const normalizedQuery = removeVietnameseTones(searchQuery);
+
+            // Lọc tài liệu
+            let filtered = docs.filter(doc => {
+                const state = progressMap[doc.id] || { done: false, fav: false };
+
+                // Lọc theo môn
+                if (currentSubject !== 'ALL' && doc.subject !== currentSubject) return false;
+
+                // Lọc theo trạng thái
+                if (currentStatus === 'completed' && !state.done) return false;
+                if (currentStatus === 'uncompleted' && state.done) return false;
+                if (currentStatus === 'favorite' && !state.fav) return false;
+
+                // Lọc theo từ khóa tìm kiếm (hỗ trợ có dấu & không dấu)
+                if (normalizedQuery) {
+                    const haystack = removeVietnameseTones(`${doc.subject} ${doc.chapter} ${doc.title}`);
+                    if (!haystack.includes(normalizedQuery)) return false;
+                }
+
+                return true;
+            });
+
+            // Sắp xếp tài liệu
+            if (sortMode === 'uncompleted-first') {
+                filtered.sort((a, b) => (progressMap[a.id]?.done ? 1 : 0) - (progressMap[b.id]?.done ? 1 : 0));
+            } else if (sortMode === 'completed-first') {
+                filtered.sort((a, b) => (progressMap[b.id]?.done ? 1 : 0) - (progressMap[a.id]?.done ? 1 : 0));
+            } else if (sortMode === 'favorite-first') {
+                filtered.sort((a, b) => (progressMap[b.id]?.fav ? 1 : 0) - (progressMap[a.id]?.fav ? 1 : 0));
+            }
+
+            document.getElementById('visible-count').textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(doc => {
+                const state = progressMap[doc.id] || { done: false, fav: false };
+                const icon = SUBJECT_ICONS[doc.subject] || "📘";
+                const isCustom = doc.id > 1000;
+
+                return `
+                    <article class="group bg-[#FFF8FA] hover:bg-white border-2 ${state.done ? 'border-[#FF85A2] bg-gradient-to-b from-[#FFF8FA] to-[#FFE4EC]/40' : 'border-[#FFC2D4]'} rounded-3xl p-5 shadow-cute hover:shadow-cute-hover transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between relative">
+
+                        <!-- Huy hiệu Đã ôn xong -->
+                        ${state.done ? `
+                            <div class="absolute -top-2.5 right-4 bg-gradient-to-r from-[#FF85A2] to-[#FF5C8A] text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full shadow-sm flex items-center gap-1">
+                                <span>Đã ôn xong</span><span>✨</span>
+                            </div>
+                        ` : ''}
+
+                        <div>
+                            <!-- Hàng trên: Badge Môn học & Nút Yêu thích / Xóa (nếu là custom) -->
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <span class="inline-flex items-center gap-1.5 bg-[#FFE4EC] text-[#FF5C8A] text-xs font-extrabold px-3 py-1 rounded-full">
+                                    <span>${icon}</span>
+                                    <span class="line-clamp-1">${doc.subject}</span>
+                                </span>
+
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button
+                                        onclick="toggleFavorite(${doc.id})"
+                                        title="${state.fav ? 'Bỏ yêu thích' : 'Thêm vào yêu thích'}"
+                                        class="w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                                            state.fav
+                                            ? 'bg-[#FFE4EC] text-[#FF5C8A] scale-110'
+                                            : 'bg-white/80 text-[#FFC2D4] hover:text-[#FF85A2]'
+                                        }"
+                                    >
+                                        <i class="${state.fav ? 'fa-solid' : 'fa-regular'} fa-star"></i>
+                                    </button>
+                                    ${isCustom ? `
+                                        <button
+                                            onclick="deleteCustomDoc(${doc.id})"
+                                            title="Xóa tài liệu tự thêm"
+                                            class="w-8 h-8 rounded-full bg-white/80 text-[#8C5E70] hover:text-red-500 flex items-center justify-center transition-colors cursor-pointer"
+                                        >
+                                            <i class="fa-solid fa-trash-can text-xs"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Nhãn Chương -->
+                            <div class="mb-1.5">
+                                <span class="inline-block text-xs font-extrabold text-[#8C5E70] bg-white border border-[#FFE4EC] px-2.5 py-0.5 rounded-lg">
+                                    📌 ${doc.chapter}
+                                </span>
+                            </div>
+
+                            <!-- Tên file tài liệu -->
+                            <h2 class="text-base sm:text-[17px] font-extrabold text-[#4A2535] group-hover:text-[#FF5C8A] transition-colors line-clamp-2 mb-4 leading-snug" title="${doc.title}">
+                                ${doc.title}
+                            </h2>
+                        </div>
+
+                        <!-- Khu vực nút hành động dưới cùng -->
+                        <div class="pt-3 border-t border-[#FFE4EC] flex items-center gap-2">
+                            <!-- Nút Đánh dấu hoàn thành -->
+                            <button
+                                onclick="toggleDone(${doc.id})"
+                                title="${state.done ? 'Bỏ đánh dấu đã ôn' : 'Đánh dấu đã ôn xong'}"
+                                class="w-10 h-10 shrink-0 rounded-2xl border-2 flex items-center justify-center font-bold transition-all cursor-pointer active:scale-90 ${
+                                    state.done
+                                    ? 'bg-[#FF5C8A] border-[#FF5C8A] text-white shadow-sm'
+                                    : 'bg-white border-[#FFC2D4] text-[#FFC2D4] hover:border-[#FF85A2] hover:text-[#FF85A2]'
+                                }"
+                            >
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+
+                            <!-- Nút Xem nhanh ngay trên web -->
+                            <button
+                                onclick="openPreviewModal(${doc.id})"
+                                class="flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-[#FF85A2] to-[#FF5C8A] hover:from-[#FF5C8A] hover:to-[#e04875] text-white text-xs sm:text-sm font-bold shadow-sm hover:shadow transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                            >
+                                <i class="fa-solid fa-eye"></i>
+                                <span>Xem nhanh</span>
+                            </button>
+
+                            <!-- Nút Mở Google Drive tab mới -->
+                            <a
+                                href="${doc.link}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Mở trên Google Drive"
+                                class="py-2.5 px-3.5 rounded-2xl bg-white hover:bg-[#FFE4EC] text-[#FF5C8A] border-2 border-[#FFC2D4] text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 shrink-0"
+                            >
+                                <i class="fa-brands fa-google-drive"></i>
+                                <span class="hidden xl:inline">Drive</span>
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // 7. CÁC HÀM TƯƠNG TÁC NGƯỜI DÙNG
+        function selectSubject(subject) {
+            currentSubject = subject;
+            renderSubjectPills();
+            renderDocuments();
+        }
+
+        function setStatusFilter(status) {
+            currentStatus = status;
+            updateStatsAndProgress();
+            renderDocuments();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            searchQuery = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderDocuments();
+        }
+
+        function resetAllFilters() {
+            currentSubject = 'ALL';
+            currentStatus = 'all';
+            clearSearch();
+            document.getElementById('sort-select').value = 'default';
+            renderSubjectPills();
+            updateStatsAndProgress();
+            renderDocuments();
+            showToast('Đã đặt lại toàn bộ bộ lọc rồi nha!', '✨');
+        }
+
+        function toggleDone(id) {
+            if (!progressMap[id]) progressMap[id] = { done: false, fav: false };
+            progressMap[id].done = !progressMap[id].done;
+            saveProgress();
+            updateStatsAndProgress();
+            renderDocuments();
+
+            if (progressMap[id].done) {
+                showToast('Tuyệt vời! Bạn đã ôn xong thêm 1 tài liệu!', '🎉');
+                // Hiệu ứng pháo giấy hồng nhẹ
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 35,
+                        spread: 60,
+                        origin: { y: 0.7 },
+                        colors: ['#FF85A2', '#FF5C8A', '#FFC2D4', '#FFE4EC']
+                    });
+                }
+            } else {
+                showToast('Đã chuyển về trạng thái chưa ôn', '📖');
+            }
+        }
+
+        function toggleFavorite(id) {
+            if (!progressMap[id]) progressMap[id] = { done: false, fav: false };
+            progressMap[id].fav = !progressMap[id].fav;
+            saveProgress();
+            updateStatsAndProgress();
+            renderDocuments();
+
+            if (progressMap[id].fav) {
+                showToast('Đã thêm vào mục Yêu thích ⭐', '💖');
+            } else {
+                showToast('Đã bỏ khỏi mục Yêu thích', '🌸');
+            }
+        }
+
+        // 8. MODAL XEM NHANH PDF
+        function openPreviewModal(id) {
+            const doc = getAllDocuments().find(d => d.id === id);
+            if (!doc) return;
+
+            currentPreviewDocId = id;
+            const fileId = extractDriveFileId(doc.link);
+            const previewUrl = fileId ? `https://drive.google.com/file/d/${fileId}/preview` : doc.link;
+
+            document.getElementById('modal-subject-icon').textContent = SUBJECT_ICONS[doc.subject] || '📘';
+            document.getElementById('modal-subject-badge').textContent = `${doc.subject} • ${doc.chapter}`;
+            document.getElementById('modal-doc-title').textContent = doc.title;
+            document.getElementById('modal-drive-link').href = doc.link;
+
+            updateModalDoneButton();
+
+            const loader = document.getElementById('iframe-loader');
+            const iframe = document.getElementById('preview-iframe');
+            loader.classList.remove('hidden');
+            iframe.src = previewUrl;
+
+            const modal = document.getElementById('preview-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function updateModalDoneButton() {
+            if (!currentPreviewDocId) return;
+            const isDone = progressMap[currentPreviewDocId]?.done || false;
+            const btn = document.getElementById('modal-toggle-done-btn');
+            if (isDone) {
+                btn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-[#FF5C8A] bg-[#FF5C8A] text-white transition-all cursor-pointer flex items-center gap-1.5';
+                btn.innerHTML = `<i class="fa-solid fa-check-double"></i><span class="hidden sm:inline">Đã ôn xong ✨</span>`;
+            } else {
+                btn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-[#FFC2D4] bg-white hover:bg-[#FFE4EC] text-[#4A2535] transition-all cursor-pointer flex items-center gap-1.5';
+                btn.innerHTML = `<i class="fa-solid fa-check"></i><span class="hidden sm:inline">Đánh dấu đã ôn</span>`;
+            }
+        }
+
+        function toggleDoneFromModal() {
+            if (!currentPreviewDocId) return;
+            toggleDone(currentPreviewDocId);
+            updateModalDoneButton();
+        }
+
+        function closePreviewModal() {
+            const modal = document.getElementById('preview-modal');
+            const iframe = document.getElementById('preview-iframe');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            iframe.src = '';
+            currentPreviewDocId = null;
+            document.body.style.overflow = '';
+        }
+
+        // 9. MODAL THÊM TÀI LIỆU MỚI
+        function openAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('add-doc-form').reset();
+        }
+
+        function handleAddDocument(e) {
+            e.preventDefault();
+            const subject = document.getElementById('new-subject').value.trim();
+            const chapter = document.getElementById('new-chapter').value.trim();
+            const title = document.getElementById('new-title').value.trim();
+            const link = document.getElementById('new-link').value.trim();
+
+            if (!subject || !chapter || !title || !link) return;
+
+            const newDoc = {
+                id: Date.now(), // ID > 1000 để phân biệt tài liệu tự thêm
+                subject,
+                chapter,
+                title,
+                link
+            };
+
+            customDocs.push(newDoc);
+            localStorage.setItem(STORAGE_KEY_CUSTOM_DOCS, JSON.stringify(customDocs));
+
+            closeAddModal();
+            renderSubjectPills();
+            updateStatsAndProgress();
+            renderDocuments();
+            showToast('Đã thêm tài liệu mới vào kho thành công!', '🎀');
+        }
+
+        function deleteCustomDoc(id) {
+            customDocs = customDocs.filter(d => d.id !== id);
+            delete progressMap[id];
+            localStorage.setItem(STORAGE_KEY_CUSTOM_DOCS, JSON.stringify(customDocs));
+            saveProgress();
+            renderSubjectPills();
+            updateStatsAndProgress();
+            renderDocuments();
+            showToast('Đã xóa tài liệu tự thêm', '🗑️');
+        }
+
+        // 10. LẮNG NGHE SỰ KIỆN TÌM KIẾM & PHÍM TẮT ESC
+        document.getElementById('search-input').addEventListener('input', function(e) {
+            searchQuery = e.target.value;
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (searchQuery.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderDocuments();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closePreviewModal();
+                closeAddModal();
+            }
+        });
+
+        // Đóng modal khi click ra vùng tối bên ngoài
+        document.getElementById('preview-modal').addEventListener('click', function(e) {
+            if (e.target === this) closePreviewModal();
+        });
+        document.getElementById('add-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeAddModal();
+        });
+
+        // KHỞI CHẠY LẦN ĐẦU
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSubjectPills();
+            updateStatsAndProgress();
+            renderDocuments();
+        });
+    </script>
+</body>
+</html>
